@@ -20,7 +20,10 @@ export interface ManualBillState{
 
 export interface UserState{
     name: string | null;
+    /** Zelle phone (digits only) or email; null = not set. */
+    zelle: string | null;
     setName: (name: string) => void;
+    setZelle: (zelle: string | null) => void;
 }
 
 export interface Participant{

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { formatMoney, sanitizeAmount, toAmount } from "@/app/lib/split";
+import Zigzag from "@/app/components/Zigzag";
 
 export default function PhotoReviewPage() {
   const router = useRouter();
@@ -122,7 +123,7 @@ export default function PhotoReviewPage() {
   return (
     <div className="flex h-full flex-col bg-background">
       <div className="px-5 pt-2">
-        <h1 className="text-2xl">Review scan</h1>
+        <h1 className="text-[32px] leading-9">Review scan</h1>
         <p className="mt-1 text-base text-muted-foreground">
           Step 1 of 3 · Double check we read this right
         </p>
@@ -132,7 +133,7 @@ export default function PhotoReviewPage() {
         {imageUrl && (
           <button
             onClick={() => setIsViewingImage(true)}
-            className="mx-5 mt-4 flex items-center gap-3 rounded-card bg-card p-2.5 text-left"
+            className="mx-5 mt-4 flex items-center gap-3 rounded-card bg-card p-2.5 pr-4 text-left transition hover:brightness-[0.98]"
           >
             <img
               src={imageUrl}
@@ -147,7 +148,7 @@ export default function PhotoReviewPage() {
 
         <div className="flex flex-col gap-4 px-5 pt-6">
           <div>
-            <label className="mb-2 block text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Description
             </label>
             <input
@@ -157,61 +158,65 @@ export default function PhotoReviewPage() {
                 setUserInput({ ...userInput, description: e.target.value })
               }
               placeholder="Where was this?"
-              className="w-full rounded-control border border-border bg-card px-4 py-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+              className="w-full rounded-control border-[1.5px] border-input bg-card px-4 py-3.5 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
             />
           </div>
-          <div className="rounded-card bg-card p-4">
-            {editableItems.length === 0 ? (
-              <p className="py-3 text-center text-sm text-muted-foreground">
-                No items yet — add one below, or go back and rescan
-              </p>
-            ) : (
-              editableItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 border-t border-border py-2.5 first:border-t-0"
-                >
-                  <input
-                    type="text"
-                    value={item.name}
-                    autoFocus={item.id === newItemId}
-                    placeholder="Item name"
-                    onChange={(e) => handleEditItemName(item.id, e.target.value)}
-                    className="min-w-0 flex-1 border-none bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
-                  />
-                  <div className="flex shrink-0 items-center gap-2">
-                    <div className="flex items-center gap-0.5">
-                      <span className="text-base text-muted-foreground">$</span>
-                      <input
-                        type="text"
-                        value={item.price}
-                        inputMode="decimal"
-                        placeholder="0.00"
-                        onChange={(e) => handleEditItemPrice(item.id, e.target.value)}
-                        className="w-16 border-none bg-transparent text-right text-base text-foreground outline-none placeholder:text-muted-foreground"
-                      />
+          {/* Items, on a paper receipt */}
+          <div>
+            <div className="rounded-t-[24px] bg-card px-4 pb-2 pt-3">
+              {editableItems.length === 0 ? (
+                <p className="py-3 text-center text-sm text-muted-foreground">
+                  No items yet — add one below, or go back and rescan
+                </p>
+              ) : (
+                editableItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-3 border-t border-dashed border-border py-3 first:border-t-0"
+                  >
+                    <input
+                      type="text"
+                      value={item.name}
+                      autoFocus={item.id === newItemId}
+                      placeholder="Item name"
+                      onChange={(e) => handleEditItemName(item.id, e.target.value)}
+                      className="min-w-0 flex-1 border-none bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+                    />
+                    <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex items-center gap-0.5">
+                        <span className="text-base text-muted-foreground">$</span>
+                        <input
+                          type="text"
+                          value={item.price}
+                          inputMode="decimal"
+                          placeholder="0.00"
+                          onChange={(e) => handleEditItemPrice(item.id, e.target.value)}
+                          className="w-16 border-none bg-transparent text-right text-base text-foreground outline-none placeholder:text-muted-foreground"
+                        />
+                      </div>
+                      <button
+                        onClick={() => handleRemoveItem(item.id)}
+                        aria-label={`Remove ${item.name || "item"}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive active:bg-muted"
+                      >
+                        <IconTrash size={16} stroke={1.75} />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleRemoveItem(item.id)}
-                      aria-label={`Remove ${item.name || "item"}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors active:bg-muted active:text-foreground"
-                    >
-                      <IconTrash size={16} stroke={1.75} />
-                    </button>
                   </div>
-                </div>
-              ))
-            )}
+                ))
+              )}
 
-            <button
-              onClick={handleAddItem}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-control py-2.5 text-sm font-semibold text-primary transition-colors active:bg-muted ${
-                editableItems.length > 0 ? "mt-1 border-t border-border pt-3.5" : ""
-              }`}
-            >
-              <IconPlus size={16} stroke={2.25} />
-              Add item
-            </button>
+              <button
+                onClick={handleAddItem}
+                className={`flex w-full items-center justify-center gap-1.5 py-2.5 text-sm font-semibold text-primary transition-colors hover:text-primary-dark ${
+                  editableItems.length > 0 ? "mt-1 border-t border-dashed border-border pt-3.5" : ""
+                }`}
+              >
+                <IconPlus size={16} stroke={2.25} />
+                Add item
+              </button>
+            </div>
+            <Zigzag className="text-card" />
           </div>
 
           {subtotalGap !== 0 && (
@@ -274,12 +279,12 @@ export default function PhotoReviewPage() {
             </div>
           </div>
 
-          <div className="rounded-card bg-primary px-5 py-4">
+          <div className="rounded-card bg-ink px-5 py-4">
             <div className="flex items-center justify-between">
-              <span className="text-base font-medium text-primary-foreground/80">
+              <span className="text-base font-medium text-ink-muted">
                 Total
               </span>
-              <span className="tabular-amount text-[30px] text-primary-foreground">
+              <span className="tabular-amount font-display text-[32px] font-extrabold text-ink-foreground">
                 {formatMoney(total)}
               </span>
             </div>
@@ -291,7 +296,7 @@ export default function PhotoReviewPage() {
         <button
           onClick={handleContinue}
           disabled={derivedSubtotal <= 0}
-          className="w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground disabled:opacity-50"
+          className="w-full rounded-control bg-primary py-4 text-base font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99] disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100"
         >
           Looks good
         </button>

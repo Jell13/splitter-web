@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "./provider/ConvexClientProvider";
 import { Toaster } from "sonner";
@@ -10,10 +10,11 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const outfit = Outfit({
+// Display font for headings and amounts
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-outfit",
+  weight: ["700", "800"],
+  variable: "--font-bricolage",
 });
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="en" className={`${inter.variable} ${bricolage.variable}`}>
       <body>
         <ConvexClientProvider>
           {children}

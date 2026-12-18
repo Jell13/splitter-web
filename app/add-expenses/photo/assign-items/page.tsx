@@ -11,6 +11,7 @@ import {
   getInitials,
   uniqueInitials,
 } from "@/app/lib/split";
+import { personTone, toneFor } from "@/app/lib/person-tone";
 
 export default function AssignItemsPage() {
   const router = useRouter();
@@ -135,7 +136,7 @@ export default function AssignItemsPage() {
     >
       <div className="shrink-0 px-5 pt-2">
         <div className="flex items-baseline justify-between">
-          <h1 className="text-2xl">Assign items</h1>
+          <h1 className="text-[32px] leading-9">Assign items</h1>
           {/* <button
             onClick={(e) => {
               e.stopPropagation();
@@ -148,15 +149,18 @@ export default function AssignItemsPage() {
           </button> */}
         </div>
         <p
-          className={`mt-2 text-xl font-semibold transition ${
+          className={`mt-2 rounded-control px-3 py-2.5 text-base font-semibold transition ${
             selectedIds.length === 0
-              ? "text-foreground"
-              : "rounded-control bg-primary/10 px-3 py-2 text-primary"
+              ? "bg-card text-foreground"
+              : "bg-primary-soft text-accent-foreground"
           }`}
         >
           {selectedIds.length === 0
             ? "Tap a name below, then tap their items"
-            : "Now tap every item that belongs to them"}
+            : `Now tap everything ${participants
+                .filter((p) => selectedIds.includes(p.localId))
+                .map((p) => (p.isSelf ? "you" : p.name))
+                .join(" + ")} had`}
         </p>
       </div>
 
@@ -166,6 +170,12 @@ export default function AssignItemsPage() {
             const assignedPeople = participants.filter((p) =>
               (item.assignedUserIds ?? []).includes(p.localId),
             );
+            // Shows which items the picked people already have
+            const isPicked =
+              selectedIds.length > 0 &&
+              selectedIds.every((id) =>
+                (item.assignedUserIds ?? []).includes(id),
+              );
 
             return (
               <div
@@ -176,18 +186,22 @@ export default function AssignItemsPage() {
                   e.stopPropagation();
                   handleItemTap(item.id);
                 }}
-                className={`flex items-center justify-between rounded-card bg-card p-3.5 text-left ${
+                className={`flex items-center justify-between rounded-card bg-card p-3.5 text-left transition ${
                   selectedIds.length === 0
-                    ? "cursor-default opacity-70"
-                    : "cursor-pointer"
-                }`}
+                    ? "cursor-default"
+                    : "cursor-pointer hover:brightness-[0.98]"
+                } ${isPicked ? "ring-2 ring-primary" : ""}`}
               >
                 <div className="min-w-0 flex-1">
                   <span className="block text-base text-foreground">
                     {item.name}
                   </span>
-                  {assignedPeople.length > 0 && (
-                    <span className="mt-1.5 flex gap-1.5">
+                  {assignedPeople.length === 0 ? (
+                    <span className="mt-2 inline-flex h-7 items-center rounded-full border-[1.5px] border-dashed border-warning px-2.5 text-xs font-semibold text-warning-foreground">
+                      Nobody yet
+                    </span>
+                  ) : (
+                    <span className="mt-2 flex flex-wrap gap-1.5">
                       {assignedPeople.map((p) => {
                         const key = `${item.id}:${p.localId}`;
                         const isArmed = pendingRemovalKey === key;
@@ -198,11 +212,24 @@ export default function AssignItemsPage() {
                               e.stopPropagation();
                               handleChipTap(item.id, p.localId);
                             }}
-                            className={`flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition ${
+                            aria-label={
+                              isArmed
+                                ? `Tap again to remove ${p.name}`
+                                : `${p.name}, tap to remove`
+                            }
+                            className={`flex h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm font-semibold transition ${
                               isArmed
                                 ? "bg-destructive text-destructive-foreground"
-                                : "bg-accent text-accent-foreground"
+                                : ""
                             }`}
+                            style={
+                              isArmed
+                                ? undefined
+                                : {
+                                    backgroundColor: toneFor(participants, p.localId).bg,
+                                    color: toneFor(participants, p.localId).fg,
+                                  }
+                            }
                           >
                             {isArmed ? (
                               <IconX size={18} stroke={2.25} />
@@ -215,7 +242,7 @@ export default function AssignItemsPage() {
                     </span>
                   )}
                 </div>
-                <span className="tabular-amount ml-3 shrink-0 text-base text-foreground">
+                <span className="tabular-amount ml-3 shrink-0 self-start pt-0.5 text-base text-foreground">
                   ${item.price.toFixed(2)}
                 </span>
               </div>
@@ -243,12 +270,12 @@ export default function AssignItemsPage() {
             </div>
           </div>
 
-          <div className="rounded-card bg-primary px-5 py-4">
+          <div className="mb-4 rounded-card bg-ink px-5 py-4">
             <div className="flex items-center justify-between">
-              <span className="text-base font-medium text-primary-foreground/80">
+              <span className="text-base font-medium text-ink-muted">
                 Total
               </span>
-              <span className="tabular-amount text-[30px] text-primary-foreground">
+              <span className="tabular-amount font-display text-[32px] font-extrabold text-ink-foreground">
                 ${total.toFixed(2)}
               </span>
             </div>
@@ -256,124 +283,139 @@ export default function AssignItemsPage() {
         </div>
       </div>
 
-      <div className="shrink-0 px-5 pb-2 pt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Split with
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {participants.length}{" "}
-            {participants.length === 1 ? "person" : "people"}
-          </span>
-        </div>
+      {/* Bottom panel */}
+      <div className="shrink-0 rounded-t-[28px] bg-card shadow-[0_-6px_24px_rgba(28,32,38,0.08)]">
+        <div className="px-5 pb-2 pt-5">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              Split with
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {participants.length}{" "}
+              {participants.length === 1 ? "person" : "people"}
+            </span>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {participants.map((person) => {
-            const isSelected = selectedIds.includes(person.localId);
-            return (
-              <button
-                key={person.localId}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleParticipantSelected(person.localId);
-                }}
-                className={`relative flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition ${
-                  isSelected
-                    ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-background"
-                    : "bg-accent text-accent-foreground"
-                }`}
-              >
-                {person.initials}
-                {isSelected && (
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-success text-white">
-                    <IconCheck size={12} stroke={3} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          <button
-            aria-label="Add person"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsAddingParticipant(true);
-            }}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-border text-lg text-muted-foreground"
-          >
-            +
-          </button>
-
-          {selectedIds.length === 1 &&
-            (() => {
-              const selectedPerson = participants.find(
-                (p) => p.localId === selectedIds[0],
-              );
-              // Removing someone sends their items back to "unassigned",
-              // which the counter above Continue then flags.
-              const canDelete = selectedPerson && !selectedPerson.isSelf;
-
-              if (!canDelete) return null;
-
+          <div className="flex flex-wrap items-center gap-2">
+            {participants.map((person, i) => {
+              const isSelected = selectedIds.includes(person.localId);
+              const tone = personTone(i);
               return (
                 <button
-                  aria-label={`Remove ${selectedPerson.name}`}
+                  key={person.localId}
+                  aria-pressed={isSelected}
                   onClick={(e) => {
                     e.stopPropagation();
-                    removeParticipant(selectedIds[0]);
-                    setSelectedIds([]);
+                    toggleParticipantSelected(person.localId);
                   }}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-destructive text-destructive-foreground"
+                  className={`relative flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-card"
+                      : ""
+                  }`}
+                  style={
+                    isSelected
+                      ? undefined
+                      : { backgroundColor: tone.bg, color: tone.fg }
+                  }
                 >
-                  <IconTrash size={18} stroke={1.75} />
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-card text-xs"
+                    style={{ color: isSelected ? undefined : tone.fg }}
+                  >
+                    {isSelected ? (
+                      <IconCheck size={14} stroke={3} className="text-primary" />
+                    ) : (
+                      person.initials
+                    )}
+                  </span>
+                  {person.isSelf ? "You" : person.name}
                 </button>
               );
-            })()}
-        </div>
-      </div>
+            })}
 
-      <div className="shrink-0 px-5 pb-8 pt-2">
-        {!allAssigned && items.length > 0 && (
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-sm text-warning-foreground">
-              <span className="tabular-amount font-semibold">
-                {formatMoney(unassignedTotal)}
-              </span>{" "}
-              still unassigned ({unassignedCount}{" "}
-              {unassignedCount === 1 ? "item" : "items"})
-            </p>
-            {participants.length > 1 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  splitRestEvenly();
-                }}
-                className="shrink-0 text-sm font-semibold text-primary"
-              >
-                Split rest evenly
-              </button>
-            )}
+            <button
+              aria-label="Add person"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsAddingParticipant(true);
+              }}
+              className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-dashed border-input text-lg text-muted-foreground transition hover:border-foreground hover:text-foreground"
+            >
+              +
+            </button>
+
+            {selectedIds.length === 1 &&
+              (() => {
+                const selectedPerson = participants.find(
+                  (p) => p.localId === selectedIds[0],
+                );
+                // Removing someone sends their items back to "unassigned",
+                // which the counter above Continue then flags.
+                const canDelete = selectedPerson && !selectedPerson.isSelf;
+
+                if (!canDelete) return null;
+
+                return (
+                  <button
+                    aria-label={`Remove ${selectedPerson.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeParticipant(selectedIds[0]);
+                      setSelectedIds([]);
+                    }}
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-destructive text-destructive-foreground"
+                  >
+                    <IconTrash size={18} stroke={1.75} />
+                  </button>
+                );
+              })()}
           </div>
-        )}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleContinue();
-          }}
-          disabled={!allAssigned}
-          className="w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground disabled:opacity-50"
-        >
-          Continue
-        </button>
+        </div>
+
+        <div className="px-5 pb-8 pt-2">
+          {!allAssigned && items.length > 0 && (
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="text-sm text-warning-foreground">
+                <span className="tabular-amount font-semibold">
+                  {formatMoney(unassignedTotal)}
+                </span>{" "}
+                still unassigned ({unassignedCount}{" "}
+                {unassignedCount === 1 ? "item" : "items"})
+              </p>
+              {participants.length > 1 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    splitRestEvenly();
+                  }}
+                  className="shrink-0 text-sm font-semibold text-primary"
+                >
+                  Split rest evenly
+                </button>
+              )}
+            </div>
+          )}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleContinue();
+            }}
+            disabled={!allAssigned}
+            className="w-full rounded-control bg-primary py-4 text-base font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99] disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100"
+          >
+            Continue
+          </button>
+        </div>
       </div>
 
       {isAddingParticipant && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/35 px-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 px-6">
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-card bg-card p-6"
+            className="w-full max-w-sm rounded-[28px] bg-card p-7"
           >
-            <h2 className="text-lg text-foreground">Add someone</h2>
+            <h2 className="text-2xl text-foreground">Add someone</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               They'll be added to this split
             </p>
@@ -390,7 +432,7 @@ export default function AssignItemsPage() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleAddParticipant();
               }}
-              className="mt-4 w-full rounded-control border border-border bg-background px-4 py-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+              className="mt-4 w-full rounded-control border-[1.5px] border-input bg-background px-4 py-3.5 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
             />
 
             {nameError && (
@@ -406,13 +448,13 @@ export default function AssignItemsPage() {
                   setNameError(null);
                   setNewName("");
                 }}
-                className="flex-1 rounded-control bg-accent py-3 text-base font-semibold text-accent-foreground"
+                className="flex-1 rounded-control bg-muted py-3.5 text-base font-semibold text-foreground"
               >
                 Cancel
               </button>
               <button
                 onClick={handleAddParticipant}
-                className="flex-1 rounded-control bg-primary py-3 text-base font-semibold text-primary-foreground"
+                className="flex-1 rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground"
               >
                 Add
               </button>

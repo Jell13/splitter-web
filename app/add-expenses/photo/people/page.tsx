@@ -6,6 +6,7 @@ import { IconPlus, IconX } from "@tabler/icons-react";
 import { usePhotoStore } from "@/app/stores/photo-upload";
 import { useUserStore } from "@/app/stores/user-store";
 import { getInitials, uniqueInitials } from "@/app/lib/split";
+import { personTone } from "@/app/lib/person-tone";
 
 export default function PeoplePage() {
   const router = useRouter();
@@ -58,7 +59,7 @@ export default function PeoplePage() {
   return (
     <div className="flex h-full flex-col bg-background">
       <div className="shrink-0 px-5 pt-2">
-        <h1 className="text-2xl">Who&apos;s splitting?</h1>
+        <h1 className="text-[32px] leading-9">Who&apos;s splitting?</h1>
         <p className="mt-1 text-base text-muted-foreground">
           Step 2 of 3 · Add everyone at the table
         </p>
@@ -79,13 +80,13 @@ export default function PeoplePage() {
             autoFocus
             enterKeyHint="next"
             autoComplete="off"
-            className="min-w-0 flex-1 rounded-control border border-border bg-card px-4 py-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 rounded-control border-[1.5px] border-input bg-card px-4 py-3.5 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
           />
           <button
             type="submit"
             aria-label="Add person"
             disabled={!newName.trim()}
-            className="flex w-12 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground disabled:opacity-50"
+            className="flex w-14 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground transition hover:brightness-110 disabled:bg-muted disabled:text-muted-foreground"
           >
             <IconPlus size={20} stroke={2} />
           </button>
@@ -97,18 +98,24 @@ export default function PeoplePage() {
         )}
 
         <ul className="mt-4 flex flex-col gap-2">
-          {participants.map((person) => (
+          {participants.map((person, i) => (
             <li
               key={person.localId}
-              className="flex items-center gap-3 rounded-card bg-card px-4 py-3"
+              className="flex items-center gap-3 rounded-card bg-card py-2.5 pl-2.5 pr-3"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
+              <span
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                style={{
+                  backgroundColor: personTone(i).bg,
+                  color: personTone(i).fg,
+                }}
+              >
                 {person.initials}
               </span>
-              <span className="min-w-0 flex-1 truncate text-base text-foreground">
+              <span className="min-w-0 flex-1 truncate text-base font-semibold text-foreground">
                 {person.name}
                 {person.isSelf && (
-                  <span className="ml-1.5 text-sm text-muted-foreground">
+                  <span className="ml-1.5 text-sm font-normal text-muted-foreground">
                     (you)
                   </span>
                 )}
@@ -117,7 +124,7 @@ export default function PeoplePage() {
                 <button
                   aria-label={`Remove ${person.name}`}
                   onClick={() => removeParticipant(person.localId)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground active:bg-muted"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-destructive active:bg-muted"
                 >
                   <IconX size={18} stroke={1.75} />
                 </button>
@@ -137,7 +144,7 @@ export default function PeoplePage() {
         <button
           onClick={() => router.push("/add-expenses/photo/assign-items")}
           disabled={!canContinue}
-          className="w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground disabled:opacity-50"
+          className="w-full rounded-control bg-primary py-4 text-base font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99] disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100"
         >
           {canContinue
             ? `Continue with ${participants.length} people`

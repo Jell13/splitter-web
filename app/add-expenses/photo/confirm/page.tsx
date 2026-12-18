@@ -169,7 +169,7 @@ function PhotoConfirmPageInner() {
       />
 
       <div className="px-5 pt-2">
-        <h1 className="text-2xl">{isCameraMode ? "Scan" : "Photo"}</h1>
+        <h1 className="text-[32px] leading-9">{isCameraMode ? "Scan" : "Photo"}</h1>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-6">
@@ -177,19 +177,21 @@ function PhotoConfirmPageInner() {
           <img
             src={previewUrl}
             alt="Selected receipt"
-            className="aspect-3/4 w-full rounded-card object-cover"
+            className="aspect-3/4 w-full rounded-[28px] object-cover"
           />
         ) : (
           <button
             onClick={handlePickPhoto}
-            className="flex aspect-3/4 w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border bg-card text-muted-foreground"
+            className="flex aspect-3/4 w-full flex-col items-center justify-center gap-3 rounded-[28px] border-2 border-dashed border-input bg-card text-foreground transition hover:border-primary hover:text-primary"
           >
-            {isCameraMode ? (
-              <IconCamera size={32} stroke={1.5} />
-            ) : (
-              <IconPhoto size={32} stroke={1.5} />
-            )}
-            <span className="text-xl font-semibold">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+              {isCameraMode ? (
+                <IconCamera size={30} stroke={1.75} />
+              ) : (
+                <IconPhoto size={30} stroke={1.75} />
+              )}
+            </span>
+            <span className="font-display text-2xl font-extrabold">
               {isCameraMode ? "Tap to take a photo" : "Tap to choose a photo"}
             </span>
           </button>
@@ -211,7 +213,7 @@ function PhotoConfirmPageInner() {
         <button
           onClick={handleUsePhoto}
           disabled={!previewUrl || isScanning}
-          className="w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground disabled:opacity-60"
+          className="w-full rounded-control bg-primary py-4 text-base font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99] disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100"
         >
           Use this photo
         </button>
@@ -219,10 +221,10 @@ function PhotoConfirmPageInner() {
 
       {isScanning && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background/90 px-5">
-          <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-full bg-primary-soft text-primary-dark">
-            <IconReceipt size={26} stroke={1.75} />
+          <span className="flex h-16 w-16 animate-pulse items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <IconReceipt size={30} stroke={1.75} />
           </span>
-          <p className="text-base font-medium text-foreground">
+          <p className="font-display text-2xl font-extrabold text-foreground">
             Scanning your receipt...
           </p>
           <p className="text-sm text-muted-foreground">

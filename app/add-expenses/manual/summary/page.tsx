@@ -6,6 +6,10 @@ import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useManualStore } from "@/app/stores/manual-bill";
 import { copyToClipboard, formatMoney, roundToCents } from "@/app/lib/split";
+import Zigzag from "@/app/components/Zigzag";
+import ZelleToggle from "@/app/components/ZelleToggle";
+import { useUserStore } from "@/app/stores/user-store";
+import { formatZelle } from "@/app/lib/zelle";
 
 export default function ManualSummary() {
   const router = useRouter();
@@ -19,6 +23,9 @@ export default function ManualSummary() {
   const reset = useManualStore((state) => state.reset);
 
   const [justCopied, setJustCopied] = useState(false);
+  const name = useUserStore((state) => state.name);
+  const zelle = useUserStore((state) => state.zelle);
+  const [includeZelle, setIncludeZelle] = useState(true);
 
   if (!hasHydrated) return null;
 
@@ -43,6 +50,10 @@ export default function ManualSummary() {
       ...(remainderNote ? [remainderNote] : []),
       "",
       `Subtotal ${formatMoney(subtotal)} · Tax ${formatMoney(tax)} · Tip ${formatMoney(tip)}`,
+      // Optional pay-me line, using your saved Zelle
+      ...(zelle && includeZelle
+        ? ["", `Zelle${name ? ` ${name}` : ""}: ${formatZelle(zelle)}`]
+        : []),
     ].join("\n");
 
   async function handleCopy() {
@@ -67,7 +78,7 @@ export default function ManualSummary() {
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-success-foreground">
             <IconCheck size={26} stroke={2} />
           </span>
-          <p className="mt-4 text-2xl font-semibold text-foreground">
+          <p className="mt-4 font-display text-[32px] font-extrabold leading-9 text-foreground">
             Split complete
           </p>
           {description && (
@@ -76,7 +87,7 @@ export default function ManualSummary() {
 
           <button
             onClick={handleCopy}
-            className="mt-4 flex items-center gap-2 rounded-control bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground"
+            className="mt-4 flex items-center gap-2 rounded-full border-[1.5px] border-foreground px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-card"
           >
             {justCopied ? (
               <>
@@ -93,21 +104,24 @@ export default function ManualSummary() {
         </div>
 
         <div className="mt-6 flex flex-col gap-4">
-          <div className="rounded-card bg-primary px-5 py-5 text-center">
-            <p className="text-sm font-medium text-primary-foreground/80">
-              Each person owes
-            </p>
-            <p className="tabular-amount mt-1 text-[36px] leading-tight text-primary-foreground">
-              {formatMoney(perPerson)}
-            </p>
-            <p className="mt-1 text-sm text-primary-foreground/80">
-              Split evenly between {people} {people === 1 ? "person" : "people"}
-            </p>
-            {remainderNote && (
-              <p className="mt-1 text-xs text-primary-foreground/80">
-                {remainderNote}
+          <div>
+            <div className="rounded-t-[26px] bg-ink px-5 py-6 text-center">
+              <p className="text-sm font-medium text-ink-muted">
+                Each person owes
               </p>
-            )}
+              <p className="tabular-amount mt-1 font-display text-[48px] font-extrabold leading-tight text-ink-foreground">
+                {formatMoney(perPerson)}
+              </p>
+              <p className="mt-1 text-sm text-ink-muted">
+                Split evenly between {people} {people === 1 ? "person" : "people"}
+              </p>
+              {remainderNote && (
+                <p className="mt-1 text-xs text-ink-muted">
+                  {remainderNote}
+                </p>
+              )}
+            </div>
+            <Zigzag className="text-ink" />
           </div>
 
           <div className="rounded-card bg-card p-4">
@@ -137,9 +151,16 @@ export default function ManualSummary() {
       </div>
 
       <div className="shrink-0 px-5 pb-8 pt-4">
+        {zelle && (
+          <ZelleToggle
+            zelle={zelle}
+            checked={includeZelle}
+            onChange={setIncludeZelle}
+          />
+        )}
         <button
           onClick={handleDone}
-          className="w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground"
+          className="w-full rounded-control bg-primary py-4 text-base font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99]"
         >
           Done
         </button>

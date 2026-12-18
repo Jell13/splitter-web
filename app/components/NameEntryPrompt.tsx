@@ -15,12 +15,12 @@ const NameEntryPrompt = ({ onSubmit }: NameEntryPromptProp) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/35 px-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 px-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-xs rounded-card bg-card p-6 text-center"
+        className="w-full max-w-sm rounded-[28px] bg-card p-7 text-center"
       >
-        <h2 className="text-lg">What should we call you?</h2>
+        <h2 className="text-2xl leading-7">What should we call you?</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           This is how friends will see you in a split.
         </p>
@@ -34,13 +34,13 @@ const NameEntryPrompt = ({ onSubmit }: NameEntryPromptProp) => {
           enterKeyHint="done"
           autoComplete="given-name"
           onChange={(e) => setName(e.target.value)}
-          className="mt-5 w-full rounded-control border border-border bg-background px-4 py-3 text-center text-base text-foreground outline-none placeholder:text-muted-foreground"
+          className="mt-5 w-full rounded-control border-[1.5px] border-input bg-background px-4 py-3.5 text-center text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
         />
 
         <button
           type="submit"
           disabled={name.trim() === ""}
-          className="mt-4 w-full rounded-control bg-primary py-3 text-base font-semibold text-primary-foreground disabled:opacity-50"
+          className="mt-4 w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground transition hover:brightness-110 disabled:bg-muted disabled:text-muted-foreground"
         >
           Continue
         </button>

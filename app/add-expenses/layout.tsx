@@ -11,14 +11,14 @@ export default function AddExpenseLayout({
   const router = useRouter();
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col overflow-hidden bg-background">
-      <div className="shrink-0 px-5 pt-6">
+    <div className="app-frame flex h-dvh flex-col overflow-hidden md:h-[calc(100dvh-48px)]">
+      <div className="shrink-0 px-5 pt-5">
         <button
           aria-label="Back"
           onClick={() => router.back()}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground"
+          className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-foreground transition hover:bg-card active:scale-95"
         >
-          <IconArrowLeft size={18} stroke={1.75} />
+          <IconArrowLeft size={22} stroke={2} />
         </button>
       </div>
       <div className="min-h-0 flex-1">{children}</div>

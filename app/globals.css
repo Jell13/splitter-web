@@ -1,61 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "./tw-animate.css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Short screens (small phones, laptop windows): tighter Home layout */
+@custom-variant short (@media (max-height: 760px));
+@custom-variant tiny (@media (max-height: 620px));
 
 :root {
-  --background: #F6F9FC;
-  --foreground: #24303D;
+  --background: #F4EFE6;
+  --foreground: #1C2026;
 
   --card: #FFFFFF;
-  --card-foreground: #24303D;
+  --card-foreground: #1C2026;
 
   --popover: #FFFFFF;
-  --popover-foreground: #24303D;
+  --popover-foreground: #1C2026;
 
-  --primary: #5B8DEF;
+  --primary: #2F5BD3;
   --primary-foreground: #FFFFFF;
-  --primary-dark: #3E6FCB;
+  --primary-dark: #2448B8;
+  --primary-soft: #D9E3FF;
 
-  --secondary: #EEF4FB;
-  --secondary-foreground: #3E6FCB;
+  --secondary: #EDE6DA;
+  --secondary-foreground: #1C2026;
 
-  --muted: #EEF4FB;
-  --muted-foreground: #6B7A8D;
+  --muted: #EDE6DA;
+  --muted-foreground: #5E5A53;
 
-  --accent: #E4EEFD;
-  --accent-foreground: #3E6FCB;
+  --accent: #D9E3FF;
+  --accent-foreground: #1E3A99;
 
-  --destructive: #E24B4A;
+  --destructive: #B4382F;
   --destructive-foreground: #FFFFFF;
 
-  --border: #E3E9F0;
-  --input: #E3E9F0;
-  --ring: #5B8DEF;
+  --border: #E6DFD2;
+  --input: #D8CFBF;
+  --ring: #2F5BD3;
 
-  --success: #3FA575;
-  --success-soft: #E1F3EA;
-  --success-foreground: #276B4C;
+  --success: #1C6B47;
+  --success-soft: #CDEFDD;
+  --success-foreground: #134A31;
 
-  --warning: #C97A2B;
-  --warning-soft: #FBEBD9;
-  --warning-foreground: #8A5A1F;
+  --warning: #B4500F;
+  --warning-soft: #FFE2CC;
+  --warning-foreground: #8A3D0B;
+
+  /* Dark "receipt ink" blocks: totals, badges */
+  --ink: #1C2026;
+  --ink-foreground: #FFFFFF;
+  --ink-muted: #B9BDC6;
+
+  /* Behind the app column on wide screens */
+  --backdrop: #E7DFD1;
 
   --radius: 1rem;
-  --radius-card: 16px;
-  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-control: 16px;
   --radius-pill: 999px;
 
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #24303D;
-  --sidebar-primary: #5B8DEF;
+  --sidebar-foreground: #1C2026;
+  --sidebar-primary: #2F5BD3;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EEF4FB;
-  --sidebar-accent-foreground: #3E6FCB;
-  --sidebar-border: #E3E9F0;
-  --sidebar-ring: #5B8DEF;
+  --sidebar-accent: #D9E3FF;
+  --sidebar-accent-foreground: #1E3A99;
+  --sidebar-border: #E6DFD2;
+  --sidebar-ring: #2F5BD3;
 }
 
 .dark {
@@ -95,8 +106,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --font-sans: var(--font-inter), 'Inter', sans-serif;
+  --font-display: var(--font-bricolage), sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -106,6 +117,12 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-backdrop: var(--backdrop);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -148,14 +165,20 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans md:bg-backdrop;
   }
   h1, h2, h3 {
-    @apply font-display font-semibold;
+    @apply font-display font-extrabold tracking-tight;
   }
 }
 
 .tabular-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+/* The app is a phone-width column. On wide screens it sits on a
+   backdrop as a rounded card, instead of floating on a bare page. */
+.app-frame {
+  @apply mx-auto w-full max-w-md bg-background md:my-6 md:overflow-hidden md:rounded-[32px] md:shadow-[0_24px_60px_rgba(28,32,38,0.16)];
 }

@@ -89,16 +89,16 @@ export default function BillDetailsPage() {
   };
 
   const pillClass = (active: boolean) =>
-    `flex-1 rounded-control py-2.5 text-base font-semibold transition ${
+    `flex-1 rounded-control py-3 text-base font-semibold transition ${
       active
         ? "bg-primary text-primary-foreground"
-        : "bg-accent text-accent-foreground"
+        : "border-[1.5px] border-input bg-card text-foreground hover:border-foreground"
     }`;
 
   return (
     <div className="flex h-full flex-col bg-background">
       <div className="shrink-0 px-5 pt-2">
-        <h1 className="text-2xl">Bill details</h1>
+        <h1 className="text-[32px] leading-9">Bill details</h1>
         <p className="mt-1 text-base text-muted-foreground">Step 1 of 2</p>
       </div>
 
@@ -111,7 +111,7 @@ export default function BillDetailsPage() {
             Subtotal
           </label>
           <div className="mt-1 flex items-center">
-            <span className="text-[28px] font-semibold text-foreground">$</span>
+            <span className="font-display text-[32px] font-extrabold text-foreground">$</span>
             <input
               id="subtotal-id"
               type="text"
@@ -125,7 +125,7 @@ export default function BillDetailsPage() {
                 })
               }
               placeholder="0.00"
-              className="w-44 border-none bg-transparent text-center text-[40px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+              className="w-48 border-none bg-transparent text-center font-display text-[48px] font-extrabold text-foreground outline-none placeholder:text-muted-foreground/60"
             />
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function BillDetailsPage() {
           <div>
             <label
               htmlFor="desc-id"
-              className="mb-2 block text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Description
             </label>
@@ -146,18 +146,18 @@ export default function BillDetailsPage() {
                 setUserInput({ ...userInput, description: e.target.value })
               }
               placeholder="e.g. Friday dinner"
-              className="w-full rounded-control border border-border bg-card px-4 py-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+              className="w-full rounded-control border-[1.5px] border-input bg-card px-4 py-3.5 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
             />
           </div>
 
           <div>
             <label
               htmlFor="tax-id"
-              className="mb-2 block text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Tax
             </label>
-            <div className="flex items-center rounded-control border border-border bg-card px-4 py-3">
+            <div className="flex items-center rounded-control border-[1.5px] border-input bg-card px-4 py-3.5 transition focus-within:border-primary">
               <span className="text-base text-muted-foreground">$</span>
               <input
                 id="tax-id"
@@ -179,7 +179,7 @@ export default function BillDetailsPage() {
           <div>
             <label
               htmlFor="tip-id"
-              className="mb-2 block text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Tip
             </label>
@@ -202,7 +202,7 @@ export default function BillDetailsPage() {
                 Custom
               </button>
             </div>
-            <div className="mt-2 flex items-center rounded-control border border-border bg-card px-4 py-3">
+            <div className="mt-2 flex items-center rounded-control border-[1.5px] border-input bg-card px-4 py-3.5 transition focus-within:border-primary">
               <span className="text-base text-muted-foreground">$</span>
               <input
                 id="tip-id"
@@ -232,27 +232,27 @@ export default function BillDetailsPage() {
           </div>
 
           <div>
-            <p className="mb-2 block text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Splitting between
             </p>
-            <div className="flex items-center justify-between rounded-control border border-border bg-card px-3 py-2">
+            <div className="flex items-center justify-between rounded-control bg-card px-3 py-2.5">
               <button
                 type="button"
                 aria-label="Fewer people"
                 disabled={people <= 1}
                 onClick={() => setPeople((p) => Math.max(1, p - 1))}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground disabled:opacity-40"
+                className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-foreground text-foreground transition hover:bg-muted disabled:border-input disabled:text-muted-foreground"
               >
                 <IconMinus size={18} stroke={1.75} />
               </button>
-              <span className="tabular-amount text-xl text-foreground">
+              <span className="tabular-amount font-display text-xl font-extrabold text-foreground">
                 {people} {people === 1 ? "person" : "people"}
               </span>
               <button
                 type="button"
                 aria-label="More people"
                 onClick={() => setPeople((p) => p + 1)}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:brightness-110"
               >
                 <IconPlus size={18} stroke={1.75} />
               </button>
@@ -261,20 +261,20 @@ export default function BillDetailsPage() {
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border bg-background px-5 pb-8 pt-4">
-        <div className="mb-3 flex items-end justify-between">
+      <div className="shrink-0 rounded-t-[28px] bg-ink px-5 pb-8 pt-5">
+        <div className="mb-4 flex items-end justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">Each person pays</p>
-            <p className="tabular-amount text-[28px] leading-tight text-foreground">
+            <p className="text-sm text-ink-muted">Each person pays</p>
+            <p className="tabular-amount font-display text-[34px] font-extrabold leading-tight text-ink-foreground">
               {formatMoney(perPerson)}
             </p>
           </div>
-          <p className="tabular-amount text-sm text-muted-foreground">
+          <p className="tabular-amount text-sm text-ink-muted">
             Total {formatMoney(total)}
           </p>
         </div>
         <button
-          className="w-full rounded-control bg-primary py-3.5 text-base font-semibold text-primary-foreground disabled:opacity-50"
+          className="w-full rounded-control bg-primary py-4 text-base font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99] disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100"
           disabled={!canContinue}
           onClick={handleContinue}
         >
